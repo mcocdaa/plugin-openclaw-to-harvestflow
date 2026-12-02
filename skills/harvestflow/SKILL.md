@@ -147,5 +147,5 @@ Typical workflow when curating a dataset:
 
 ## See Also
 
-- HarvestFlow documentation: https://github.com/your-org/harvestflow
+- HarvestFlow documentation: https://github.com/mcocdaa/HarvestFlow
 - OpenClaw Extension documentation: https://github.com/openclaw/extensions
