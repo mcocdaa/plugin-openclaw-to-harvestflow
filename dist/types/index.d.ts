@@ -1,17 +1,21 @@
+export type SessionStatus = 'raw' | 'curated' | 'approved' | 'rejected';
+export declare const SESSION_STATUSES: readonly SessionStatus[];
+export declare const SCORE_MIN = 1;
+export declare const SCORE_MAX = 5;
 export interface ToolResult<T> {
     success: boolean;
     data?: T;
     error?: string;
 }
 export interface ListParams {
-    status?: 'raw' | 'approved' | 'rejected';
+    status?: SessionStatus;
     page?: number;
     page_size?: number;
 }
 export interface Session {
     session_id: string;
     file_path: string;
-    status: string;
+    status: SessionStatus | string;
     quality_auto_score?: number;
     quality_manual_score?: number;
     agent_role?: string;
@@ -22,6 +26,10 @@ export interface Session {
     updated_at?: string;
     content?: any;
     [key: string]: any;
+}
+export interface SessionResponse {
+    success: boolean;
+    session: Session;
 }
 export interface SessionListResponse {
     sessions: Session[];

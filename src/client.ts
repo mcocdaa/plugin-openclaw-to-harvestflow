@@ -3,6 +3,7 @@ import {
   ListParams,
   SessionListResponse,
   Session,
+  SessionResponse,
   StatsResponse,
   ScanResponse,
   ImportResponse,
@@ -59,8 +60,14 @@ export class HarvestFlowClient {
   }
 
   async getSession(sessionId: string): Promise<Session> {
-    const response = await this.client.get(`/api/v1/sessions/${sessionId}`);
-    return response.data;
+    const response = await this.client.get<SessionResponse>(
+      `/api/v1/sessions/${encodeURIComponent(sessionId)}`
+    );
+    const session = response.data?.session;
+    if (!session || typeof session !== 'object') {
+      throw new Error(`Invalid session response for ${sessionId}: missing session object`);
+    }
+    return session;
   }
 
   async getStats(): Promise<StatsResponse> {
@@ -90,7 +97,7 @@ export class HarvestFlowClient {
 
   // Curator Methods
   async evaluateSession(sessionId: string): Promise<EvaluateResponse> {
-    const response = await this.client.post(`/api/v1/curator/evaluate/${sessionId}`);
+    const response = await this.client.post(`/api/v1/curator/evaluate/${encodeURIComponent(sessionId)}`);
     return response.data;
   }
 
@@ -113,14 +120,14 @@ export class HarvestFlowClient {
   }
 
   async approveSession(sessionId: string, notes?: string, score?: number): Promise<ReviewResponse> {
-    const response = await this.client.post(`/api/v1/reviewer/approve/${sessionId}`, null, {
+    const response = await this.client.post(`/api/v1/reviewer/approve/${encodeURIComponent(sessionId)}`, null, {
       params: { notes, score }
     });
     return response.data;
   }
 
   async rejectSession(sessionId: string, notes?: string, score?: number): Promise<ReviewResponse> {
-    const response = await this.client.post(`/api/v1/reviewer/reject/${sessionId}`, null, {
+    const response = await this.client.post(`/api/v1/reviewer/reject/${encodeURIComponent(sessionId)}`, null, {
       params: { notes, score }
     });
     return response.data;

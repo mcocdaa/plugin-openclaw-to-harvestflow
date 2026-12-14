@@ -1,5 +1,5 @@
 import { HarvestFlowClient } from '../client';
-import { ToolResult } from '../types';
+import { SESSION_STATUSES, SessionStatus, ToolResult } from '../types';
 
 export async function harvestflowList(
   client: HarvestFlowClient,
@@ -16,8 +16,19 @@ export async function harvestflowList(
       return { success: true, data: session };
     }
 
+    let status: SessionStatus | undefined;
+    if (args.status !== undefined && args.status !== null && args.status !== '') {
+      if (!SESSION_STATUSES.includes(args.status)) {
+        return {
+          success: false,
+          error: `Invalid status "${args.status}". Expected one of: ${SESSION_STATUSES.join(', ')}`,
+        };
+      }
+      status = args.status;
+    }
+
     const params = {
-      status: args.status,
+      status,
       page: args.page ? parseInt(args.page, 10) : 1,
       page_size: args.page_size ? parseInt(args.page_size, 10) : 20,
     };

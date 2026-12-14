@@ -1,6 +1,19 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.harvestflowReview = harvestflowReview;
+const types_1 = require("../types");
+function parseScore(rawScore) {
+    if (rawScore === undefined || rawScore === null || rawScore === '') {
+        return {};
+    }
+    const numeric = typeof rawScore === 'number' ? rawScore : Number(rawScore);
+    if (!Number.isInteger(numeric) || numeric < types_1.SCORE_MIN || numeric > types_1.SCORE_MAX) {
+        return {
+            error: `Invalid score "${rawScore}". Score must be an integer between ${types_1.SCORE_MIN} and ${types_1.SCORE_MAX}.`,
+        };
+    }
+    return { score: numeric };
+}
 async function harvestflowReview(client, args) {
     try {
         const action = args.action;
@@ -17,16 +30,22 @@ async function harvestflowReview(client, args) {
             if (!args.session_id) {
                 return { success: false, error: 'Missing required parameter: session_id' };
             }
-            const score = args.score ? parseFloat(args.score) : undefined;
-            const result = await client.approveSession(args.session_id, args.notes, score);
+            const parsed = parseScore(args.score);
+            if (parsed.error) {
+                return { success: false, error: parsed.error };
+            }
+            const result = await client.approveSession(args.session_id, args.notes, parsed.score);
             return { success: true, data: result };
         }
         if (action === 'reject') {
             if (!args.session_id) {
                 return { success: false, error: 'Missing required parameter: session_id' };
             }
-            const score = args.score ? parseFloat(args.score) : undefined;
-            const result = await client.rejectSession(args.session_id, args.notes, score);
+            const parsed = parseScore(args.score);
+            if (parsed.error) {
+                return { success: false, error: parsed.error };
+            }
+            const result = await client.rejectSession(args.session_id, args.notes, parsed.score);
             return { success: true, data: result };
         }
         if (action === 'batch_approve') {

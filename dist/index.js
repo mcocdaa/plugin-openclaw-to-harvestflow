@@ -22,7 +22,12 @@ exports.default = (0, plugin_entry_1.definePluginEntry)({
             parameters: typebox_1.Type.Object({
                 stats: typebox_1.Type.Optional(typebox_1.Type.Union([typebox_1.Type.Boolean(), typebox_1.Type.String()])),
                 session_id: typebox_1.Type.Optional(typebox_1.Type.String()),
-                status: typebox_1.Type.Optional(typebox_1.Type.String()),
+                status: typebox_1.Type.Optional(typebox_1.Type.Union([
+                    typebox_1.Type.Literal('raw'),
+                    typebox_1.Type.Literal('curated'),
+                    typebox_1.Type.Literal('approved'),
+                    typebox_1.Type.Literal('rejected'),
+                ], { description: 'Filter by status: raw | curated | approved | rejected' })),
                 page: typebox_1.Type.Optional(typebox_1.Type.Union([typebox_1.Type.Number(), typebox_1.Type.String()])),
                 page_size: typebox_1.Type.Optional(typebox_1.Type.Union([typebox_1.Type.Number(), typebox_1.Type.String()]))
             }),
@@ -67,7 +72,9 @@ exports.default = (0, plugin_entry_1.definePluginEntry)({
                 session_id: typebox_1.Type.Optional(typebox_1.Type.String()),
                 session_ids: typebox_1.Type.Optional(typebox_1.Type.Array(typebox_1.Type.String())),
                 notes: typebox_1.Type.Optional(typebox_1.Type.String()),
-                score: typebox_1.Type.Optional(typebox_1.Type.Union([typebox_1.Type.Number(), typebox_1.Type.String()]))
+                score: typebox_1.Type.Optional(typebox_1.Type.Union([typebox_1.Type.Integer({ minimum: 1, maximum: 5 }), typebox_1.Type.String()], {
+                    description: 'Manual quality score (integer 1-5)',
+                }))
             }),
             async execute(_id, args) {
                 const result = await (0, review_1.harvestflowReview)(client, args);

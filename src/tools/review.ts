@@ -1,5 +1,18 @@
 import { HarvestFlowClient } from '../client';
-import { ToolResult } from '../types';
+import { SCORE_MAX, SCORE_MIN, ToolResult } from '../types';
+
+function parseScore(rawScore: unknown): { score?: number; error?: string } {
+  if (rawScore === undefined || rawScore === null || rawScore === '') {
+    return {};
+  }
+  const numeric = typeof rawScore === 'number' ? rawScore : Number(rawScore);
+  if (!Number.isInteger(numeric) || numeric < SCORE_MIN || numeric > SCORE_MAX) {
+    return {
+      error: `Invalid score "${rawScore}". Score must be an integer between ${SCORE_MIN} and ${SCORE_MAX}.`,
+    };
+  }
+  return { score: numeric };
+}
 
 export async function harvestflowReview(
   client: HarvestFlowClient,
@@ -23,8 +36,11 @@ export async function harvestflowReview(
       if (!args.session_id) {
         return { success: false, error: 'Missing required parameter: session_id' };
       }
-      const score = args.score ? parseFloat(args.score) : undefined;
-      const result = await client.approveSession(args.session_id, args.notes, score);
+      const parsed = parseScore(args.score);
+      if (parsed.error) {
+        return { success: false, error: parsed.error };
+      }
+      const result = await client.approveSession(args.session_id, args.notes, parsed.score);
       return { success: true, data: result };
     }
 
@@ -32,8 +48,11 @@ export async function harvestflowReview(
       if (!args.session_id) {
         return { success: false, error: 'Missing required parameter: session_id' };
       }
-      const score = args.score ? parseFloat(args.score) : undefined;
-      const result = await client.rejectSession(args.session_id, args.notes, score);
+      const parsed = parseScore(args.score);
+      if (parsed.error) {
+        return { success: false, error: parsed.error };
+      }
+      const result = await client.rejectSession(args.session_id, args.notes, parsed.score);
       return { success: true, data: result };
     }
 

@@ -45,8 +45,12 @@ class HarvestFlowClient {
         return response.data;
     }
     async getSession(sessionId) {
-        const response = await this.client.get(`/api/v1/sessions/${sessionId}`);
-        return response.data;
+        const response = await this.client.get(`/api/v1/sessions/${encodeURIComponent(sessionId)}`);
+        const session = response.data?.session;
+        if (!session || typeof session !== 'object') {
+            throw new Error(`Invalid session response for ${sessionId}: missing session object`);
+        }
+        return session;
     }
     async getStats() {
         const response = await this.client.get('/api/v1/stats');
@@ -71,7 +75,7 @@ class HarvestFlowClient {
     }
     // Curator Methods
     async evaluateSession(sessionId) {
-        const response = await this.client.post(`/api/v1/curator/evaluate/${sessionId}`);
+        const response = await this.client.post(`/api/v1/curator/evaluate/${encodeURIComponent(sessionId)}`);
         return response.data;
     }
     async evaluateAll() {
@@ -90,13 +94,13 @@ class HarvestFlowClient {
         return response.data;
     }
     async approveSession(sessionId, notes, score) {
-        const response = await this.client.post(`/api/v1/reviewer/approve/${sessionId}`, null, {
+        const response = await this.client.post(`/api/v1/reviewer/approve/${encodeURIComponent(sessionId)}`, null, {
             params: { notes, score }
         });
         return response.data;
     }
     async rejectSession(sessionId, notes, score) {
-        const response = await this.client.post(`/api/v1/reviewer/reject/${sessionId}`, null, {
+        const response = await this.client.post(`/api/v1/reviewer/reject/${encodeURIComponent(sessionId)}`, null, {
             params: { notes, score }
         });
         return response.data;

@@ -12,7 +12,7 @@ List sessions or get session statistics.
 
 **Parameters:**
 - `session_id` (optional): Get details for a specific session
-- `status` (optional): Filter by status (`raw` | `approved` | `rejected`)
+- `status` (optional): Filter by status (`raw` | `curated` | `approved` | `rejected`)
 - `page` (optional): Page number (default: 1)
 - `page_size` (optional): Items per page (default: 20)
 - `stats` (optional): Return overall statistics (boolean)
@@ -44,13 +44,13 @@ Scan folders and import session files into HarvestFlow.
 **Examples:**
 ```json
 // Scan a folder
-{"action": "scan", "folder_path": "C:/sessions"}
+{"action": "scan", "folder_path": "./sessions"}
 
 // Import a single file
-{"action": "import", "file_path": "C:/sessions/session-1.jsonl"}
+{"action": "import", "file_path": "./sessions/session-1.jsonl"}
 
 // Import all from folder
-{"action": "import_all", "folder_path": "C:/sessions"}
+{"action": "import_all", "folder_path": "./sessions"}
 ```
 
 ### 3. harvestflow_evaluate
@@ -88,7 +88,7 @@ Human review of evaluated sessions (approve/reject).
 - `session_id` (required for `approve`/`reject`): Single session ID
 - `session_ids` (required for batch operations): Array of session IDs
 - `notes` (optional): Review notes
-- `score` (optional): Manual quality score (0-100)
+- `score` (optional): Manual quality score (`1-5` integer scale, matching HarvestFlow backend)
 - `page` (optional): Page number for pending list (default: 1)
 - `page_size` (optional): Page size for pending list (default: 20)
 
@@ -98,7 +98,7 @@ Human review of evaluated sessions (approve/reject).
 {"action": "pending"}
 
 // Approve a session
-{"action": "approve", "session_id": "abc-123", "notes": "Good quality conversation", "score": 90}
+{"action": "approve", "session_id": "abc-123", "notes": "Good quality conversation", "score": 4}
 
 // Reject a session
 {"action": "reject", "session_id": "def-456", "notes": "Off-topic conversation"}

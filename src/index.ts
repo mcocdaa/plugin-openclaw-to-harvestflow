@@ -23,7 +23,17 @@ export default definePluginEntry({
       parameters: Type.Object({
         stats: Type.Optional(Type.Union([Type.Boolean(), Type.String()])),
         session_id: Type.Optional(Type.String()),
-        status: Type.Optional(Type.String()),
+        status: Type.Optional(
+          Type.Union(
+            [
+              Type.Literal('raw'),
+              Type.Literal('curated'),
+              Type.Literal('approved'),
+              Type.Literal('rejected'),
+            ],
+            { description: 'Filter by status: raw | curated | approved | rejected' }
+          )
+        ),
         page: Type.Optional(Type.Union([Type.Number(), Type.String()])),
         page_size: Type.Optional(Type.Union([Type.Number(), Type.String()]))
       }),
@@ -71,7 +81,11 @@ export default definePluginEntry({
         session_id: Type.Optional(Type.String()),
         session_ids: Type.Optional(Type.Array(Type.String())),
         notes: Type.Optional(Type.String()),
-        score: Type.Optional(Type.Union([Type.Number(), Type.String()]))
+        score: Type.Optional(
+          Type.Union([Type.Integer({ minimum: 1, maximum: 5 }), Type.String()], {
+            description: 'Manual quality score (integer 1-5)',
+          })
+        )
       }),
       async execute(_id: string, args: any) {
         const result = await harvestflowReview(client, args);
