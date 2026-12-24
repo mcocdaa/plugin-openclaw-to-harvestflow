@@ -6,14 +6,37 @@ import { harvestflowScanImport } from './tools/scanImport';
 import { harvestflowEvaluate } from './tools/evaluate';
 import { harvestflowReview } from './tools/review';
 
+export interface HarvestFlowPluginConfig {
+  HARVESTFLOW_API_URL?: string;
+  HARVESTFLOW_API_KEY?: string;
+  baseUrl?: string;
+  apiKey?: string;
+}
+
+export function resolvePluginConfig(
+  config: HarvestFlowPluginConfig = {},
+  env: NodeJS.ProcessEnv = process.env
+): { baseUrl: string; apiKey: string } {
+  const rawUrl =
+    env.HARVESTFLOW_API_URL ||
+    config.HARVESTFLOW_API_URL ||
+    config.baseUrl ||
+    'http://localhost:3001';
+  const baseUrl = rawUrl.replace(/\/+$/, '');
+  const apiKey =
+    env.HARVESTFLOW_API_KEY ||
+    config.HARVESTFLOW_API_KEY ||
+    config.apiKey ||
+    '';
+  return { baseUrl, apiKey };
+}
+
 export default definePluginEntry({
   id: "harvestflow",
   name: "HarvestFlow",
   description: "HarvestFlow integration for OpenClaw Agents",
   register(api: any) {
-    const config = api.config || {};
-    const baseUrl = process.env.HARVESTFLOW_API_URL || config.HARVESTFLOW_API_URL || 'http://localhost:3001';
-    const apiKey = process.env.HARVESTFLOW_API_KEY || config.HARVESTFLOW_API_KEY || '';
+    const { baseUrl, apiKey } = resolvePluginConfig(api.config || {});
 
     const client = new HarvestFlowClient({ baseUrl, apiKey });
 

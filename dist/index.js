@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.resolvePluginConfig = resolvePluginConfig;
 const plugin_entry_1 = require("openclaw/plugin-sdk/plugin-entry");
 const typebox_1 = require("@sinclair/typebox");
 const client_1 = require("./client");
@@ -7,14 +8,24 @@ const list_1 = require("./tools/list");
 const scanImport_1 = require("./tools/scanImport");
 const evaluate_1 = require("./tools/evaluate");
 const review_1 = require("./tools/review");
+function resolvePluginConfig(config = {}, env = process.env) {
+    const rawUrl = env.HARVESTFLOW_API_URL ||
+        config.HARVESTFLOW_API_URL ||
+        config.baseUrl ||
+        'http://localhost:3001';
+    const baseUrl = rawUrl.replace(/\/+$/, '');
+    const apiKey = env.HARVESTFLOW_API_KEY ||
+        config.HARVESTFLOW_API_KEY ||
+        config.apiKey ||
+        '';
+    return { baseUrl, apiKey };
+}
 exports.default = (0, plugin_entry_1.definePluginEntry)({
     id: "harvestflow",
     name: "HarvestFlow",
     description: "HarvestFlow integration for OpenClaw Agents",
     register(api) {
-        const config = api.config || {};
-        const baseUrl = process.env.HARVESTFLOW_API_URL || config.HARVESTFLOW_API_URL || 'http://localhost:3001';
-        const apiKey = process.env.HARVESTFLOW_API_KEY || config.HARVESTFLOW_API_KEY || '';
+        const { baseUrl, apiKey } = resolvePluginConfig(api.config || {});
         const client = new client_1.HarvestFlowClient({ baseUrl, apiKey });
         api.registerTool({
             name: 'harvestflow_list',

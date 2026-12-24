@@ -8,8 +8,9 @@ const axios_1 = __importDefault(require("axios"));
 class HarvestFlowClient {
     client;
     constructor(config) {
+        const normalizedBaseUrl = config.baseUrl.replace(/\/+$/, '');
         this.client = axios_1.default.create({
-            baseURL: config.baseUrl,
+            baseURL: normalizedBaseUrl,
             headers: {
                 'Content-Type': 'application/json',
                 ...(config.apiKey ? { 'Authorization': `Bearer ${config.apiKey}` } : {})

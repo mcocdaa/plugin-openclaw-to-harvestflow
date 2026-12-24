@@ -13,13 +13,24 @@ The `build` script compiles TypeScript to `dist/`. The `dist/` directory is requ
 
 ## Configuration
 
-Configure the client by passing a config object:
+### OpenClaw Plugin Configuration
+
+Configure the plugin in OpenClaw (`openclaw.plugin.json`) or via environment variables (environment variables take precedence):
+
+| OpenClaw Config Key | Alias | Environment Variable | Default | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `HARVESTFLOW_API_URL` | `baseUrl` | `HARVESTFLOW_API_URL` | `http://localhost:3001` | HarvestFlow backend base URL |
+| `HARVESTFLOW_API_KEY` | `apiKey` | `HARVESTFLOW_API_KEY` | `""` | Optional Bearer token for API authentication |
+
+### TypeScript Client Configuration
+
+When importing `HarvestFlowClient` directly in TypeScript/Node.js, pass `{ baseUrl, apiKey }`:
 
 ```typescript
 { baseUrl: string; apiKey?: string }
 ```
 
-- `baseUrl` — points to the HarvestFlow backend (e.g., `http://localhost:3001`)
+- `baseUrl` — HarvestFlow backend base URL (e.g., `http://localhost:3001`)
 - `apiKey` — optional Bearer token for API authentication
 
 ## Usage

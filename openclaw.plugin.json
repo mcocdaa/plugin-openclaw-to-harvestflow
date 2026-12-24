@@ -22,6 +22,14 @@
         "type": "string",
         "default": "",
         "description": "API Key for authentication (optional)"
+      },
+      "baseUrl": {
+        "type": "string",
+        "description": "Alias for HARVESTFLOW_API_URL"
+      },
+      "apiKey": {
+        "type": "string",
+        "description": "Alias for HARVESTFLOW_API_KEY"
       }
     }
   }

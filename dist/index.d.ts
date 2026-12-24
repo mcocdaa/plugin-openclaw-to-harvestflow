@@ -1,3 +1,13 @@
+export interface HarvestFlowPluginConfig {
+    HARVESTFLOW_API_URL?: string;
+    HARVESTFLOW_API_KEY?: string;
+    baseUrl?: string;
+    apiKey?: string;
+}
+export declare function resolvePluginConfig(config?: HarvestFlowPluginConfig, env?: NodeJS.ProcessEnv): {
+    baseUrl: string;
+    apiKey: string;
+};
 declare const _default: Omit<{
     id: string;
     name: string;

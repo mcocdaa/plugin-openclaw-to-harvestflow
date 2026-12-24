@@ -19,8 +19,9 @@ export class HarvestFlowClient {
   private client: AxiosInstance;
 
   constructor(config: { baseUrl: string; apiKey?: string }) {
+    const normalizedBaseUrl = config.baseUrl.replace(/\/+$/, '');
     this.client = axios.create({
-      baseURL: config.baseUrl,
+      baseURL: normalizedBaseUrl,
       headers: {
         'Content-Type': 'application/json',
         ...(config.apiKey ? { 'Authorization': `Bearer ${config.apiKey}` } : {})

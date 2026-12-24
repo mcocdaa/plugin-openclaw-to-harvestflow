@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { HarvestFlowClient } = require('../dist/client.js');
+const { resolvePluginConfig } = require('../dist/index.js');
 const { harvestflowList } = require('../dist/tools/list.js');
 const { harvestflowReview } = require('../dist/tools/review.js');
 const { SESSION_STATUSES, SCORE_MIN, SCORE_MAX } = require('../dist/types/index.js');
@@ -167,4 +168,34 @@ test('status constants, score range, and SKILL.md stay aligned with HarvestFlow 
   assert.doesNotMatch(skill, /0-100/);
   assert.doesNotMatch(skill, /"score"\s*:\s*(?:[6-9]|[1-9]\d+)/);
   assert.doesNotMatch(skill, /C:\/sessions/);
+});
+
+test('resolvePluginConfig accepts both HARVESTFLOW_API_* and baseUrl/apiKey with precedence', () => {
+  assert.deepEqual(resolvePluginConfig({}, {}), {
+    baseUrl: 'http://localhost:3001',
+    apiKey: '',
+  });
+  assert.deepEqual(
+    resolvePluginConfig({ baseUrl: 'http://example.test:3001///', apiKey: 'alias-key' }, {}),
+    { baseUrl: 'http://example.test:3001', apiKey: 'alias-key' }
+  );
+  assert.deepEqual(
+    resolvePluginConfig(
+      {
+        HARVESTFLOW_API_URL: 'http://primary.test:3001/',
+        HARVESTFLOW_API_KEY: 'primary-key',
+        baseUrl: 'http://alias.test:3001',
+        apiKey: 'alias-key',
+      },
+      {}
+    ),
+    { baseUrl: 'http://primary.test:3001', apiKey: 'primary-key' }
+  );
+  assert.deepEqual(
+    resolvePluginConfig(
+      { HARVESTFLOW_API_URL: 'http://primary.test:3001', HARVESTFLOW_API_KEY: 'primary-key' },
+      { HARVESTFLOW_API_URL: 'http://env.test:3001/', HARVESTFLOW_API_KEY: 'env-key' }
+    ),
+    { baseUrl: 'http://env.test:3001', apiKey: 'env-key' }
+  );
 });
